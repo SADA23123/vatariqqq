@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Wywiad i Dyskusje — Red Dead Style</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Rye&family=Almendra:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<style>
+/* ═══════════════════════════════════════
+   RESET
+═══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#110e0a;--bg2:#1a1410;--surface:#221c15;--surface2:#2e2519;
+  --gold:#c8a94e;--gold-dark:#9a7b2f;--gold-light:#e4cc7a;
+  --red:#8b1a1a;--red-light:#b32828;
+  --fg:#ddd0b8;--fg-dim:#a89880;--fg-muted:#7a6d5a;
+  --border:#3a3025;--border-light:#50432f;
+}
+html{scroll-behavior:smooth}
+body{font-family:'IM Fell English',Georgia,serif;background:var(--bg);color:var(--fg);overflow-x:hidden;line-height:1.7}
+h1,h2,h3,h4{font-family:'Rye',cursive;letter-spacing:.04em}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;display:block}
+::selection{background:var(--gold);color:var(--bg)}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--gold-dark)}
+
+/* ═══════════════════════════════════════
+   CUSTOM CURSOR — REVOLVER CYLINDER
+═══════════════════════════════════════ */
+body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23c8a94e' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23c8a94e'/%3E%3Ccircle cx='16' cy='6' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3Ccircle cx='24.7' cy='11' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3Ccircle cx='24.7' cy='21' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3Ccircle cx='16' cy='26' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3Ccircle cx='7.3' cy='21' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3Ccircle cx='7.3' cy='11' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3C/svg%3E") 16 16, auto}
+button,a,.btn-gold,.btn-ghost,.tab-b,.acc-head,.nav-link,.tag,.role-c,.w-card,.f-card{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23c8a94e' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e4cc7a'/%3E%3Ccircle cx='16' cy='6' r='2.5' fill='%238b1a1a' stroke='%23c8a94e' stroke-width='.8'/%3E%3Ccircle cx='24.7' cy='11' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3Ccircle cx='24.7' cy='21' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3Ccircle cx='16' cy='26' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3Ccircle cx='7.3' cy='21' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3Ccircle cx='7.3' cy='11' r='2.5' fill='%23444' stroke='%23c8a94e' stroke-width='.8'/%3E%3C/svg%3E") 16 16, pointer}
+
+/* ═══════════════════════════════════════
+   SECTION BACKGROUND IMAGES
+═══════════════════════════════════════ */
+.sec-bg-img{position:absolute;inset:0;opacity:.07;background-size:cover;background-position:center;pointer-events:none}
+
+/* ═══════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeScale{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes slideL{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideR{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+@keyframes glow{0%,100%{text-shadow:0 0 20px rgba(200,169,78,.3)}50%{text-shadow:0 0 40px rgba(200,169,78,.6),0 0 80px rgba(200,169,78,.2)}}
+@keyframes flicker{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.7}52%{opacity:1}70%{opacity:1}72%{opacity:.8}74%{opacity:1}}
+@keyframes dust{0%,100%{transform:translate(0,0);opacity:.15}50%{transform:translate(15px,-30px);opacity:.4}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+@keyframes borderGlow{0%,100%{box-shadow:0 0 5px rgba(200,169,78,.2),inset 0 0 5px rgba(200,169,78,.1)}50%{box-shadow:0 0 15px rgba(200,169,78,.4),inset 0 0 10px rgba(200,169,78,.2)}}
+@keyframes typewriter{from{width:0}to{width:100%}}
+
+.reveal{opacity:0;transform:translateY(45px);transition:all .8s cubic-bezier(.22,1,.36,1)}
+.reveal.vis{opacity:1;transform:translateY(0)}
+.reveal-s{opacity:0;transform:scale(.88);transition:all .7s cubic-bezier(.22,1,.36,1)}
+.reveal-s.vis{opacity:1;transform:scale(1)}
+.d1{transition-delay:.1s!important}.d2{transition-delay:.2s!important}.d3{transition-delay:.3s!important}
+.d4{transition-delay:.4s!important}.d5{transition-delay:.5s!important}.d6{transition-delay:.6s!important}
+
+/* ═══════════════════════════════════════
+   ORNAMENTS (SVG inline decorations)
+═══════════════════════════════════════ */
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;margin:1.5rem auto;max-width:400px}
+.orn::before,.orn::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.orn i{color:var(--gold);font-size:.75rem}
+.orn-lg{gap:16px;max-width:500px;margin:2rem auto}
+.orn-lg::before,.orn-lg::after{height:2px;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent)}
+
+/* Double line western border */
+.western-border{border:3px double var(--gold-dark);padding:4px}
+.western-border-inner{border:1px solid var(--border-light);padding:inherit}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:999;transition:all .4s}
+.nav.stuck{background:rgba(17,14,10,.97);border-bottom:2px solid var(--gold-dark);backdrop-filter:blur(8px)}
+.nav-in{max-width:1200px;margin:auto;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:'Rye',cursive;font-size:1rem;color:var(--gold);display:flex;align-items:center;gap:.6rem;letter-spacing:.12em}
+.nav-logo i{font-size:1.1rem}
+.nav-links{display:flex;align-items:center;gap:2rem}
+.nav-link{font-size:.8rem;text-transform:uppercase;letter-spacing:.25em;color:var(--fg-dim);transition:color .3s}
+.nav-link:hover{color:var(--gold)}
+.mob-btn{display:none;background:0;border:0;color:var(--fg);font-size:1.4rem;cursor:pointer}
+.mob-menu{display:none;flex-direction:column;gap:1rem;padding:1.5rem;background:var(--surface);border-top:1px solid var(--border)}
+.mob-menu.open{display:flex}
+@media(max-width:768px){.nav-links{display:none}.mob-btn{display:block}}
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn-gold{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-family:'Rye',cursive;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:.85rem 2rem;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold) 0%,var(--gold-dark) 100%);
+  color:var(--bg);border:2px solid var(--gold-dark);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 0 #6b5010,0 6px 12px rgba(0,0,0,.5);
+  transition:all .2s;position:relative;
+}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 7px 0 #6b5010,0 12px 24px rgba(0,0,0,.6)}
+.btn-gold:active{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.3),0 1px 0 #6b5010}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-family:'Rye',cursive;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;
+  padding:.85rem 2rem;cursor:pointer;
+  background:transparent;color:var(--gold);border:2px solid var(--gold);
+  transition:all .3s;
+}
+.btn-ghost:hover{background:var(--gold);color:var(--bg)}
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden}
+.hero-img{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1613902717466-2fab3c241f99?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzV8MHwxfHNlYXJjaHwyfHx3aWxkJTIwd2VzdCUyMGhvcnNlYmFjayUyMHJpZGVyJTIwZHJhbWF0aWMlMjBzdW5zZXQlMjBzaWxob3VldHRlfGVufDB8fHx8MTc3NjM3OTY1Mnww&ixlib=rb-4.1.0&q=85') center/cover no-repeat}
+.hero-ov{position:absolute;inset:0;background:linear-gradient(135deg,rgba(17,14,10,.92) 0%,rgba(17,14,10,.75) 40%,rgba(139,26,26,.25) 100%)}
+.hero-vig{position:absolute;inset:0;box-shadow:inset 0 0 200px rgba(0,0,0,.7)}
+.hero-dust{position:absolute;width:3px;height:3px;background:var(--gold);border-radius:50;opacity:.2}
+.hero-content{position:relative;z-index:2;max-width:1200px;margin:auto;padding:9rem 1.5rem 4rem}
+.hero-badge{display:inline-block;border:1px solid var(--gold);padding:.35rem 1.2rem;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;animation:fadeUp .8s ease both}
+.hero-h1{font-family:'Rye',cursive;font-size:clamp(2.2rem,8vw,5.5rem);color:var(--gold);line-height:1.05;margin-bottom:.75rem;animation:fadeUp .8s .15s ease both,glow 4s 1s ease-in-out infinite}
+.hero-sub{font-size:1.25rem;color:rgba(221,208,184,.85);margin-bottom:.5rem;animation:fadeUp .8s .3s ease both}
+.hero-desc{font-size:1rem;color:var(--fg-dim);font-style:italic;margin-bottom:2.5rem;max-width:550px;animation:fadeUp .8s .45s ease both}
+.hero-btns{display:flex;flex-wrap:wrap;gap:1rem;animation:fadeUp .8s .6s ease both}
+.hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);color:var(--gold);font-size:1.5rem;animation:bounce 2s infinite;z-index:2}
+.hero-line{position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent 0%,var(--gold) 20%,var(--gold) 80%,transparent 100%)}
+
+/* ═══════════════════════════════════════
+   SECTIONS COMMON
+═══════════════════════════════════════ */
+.sec{padding:5rem 0;position:relative}
+.sec-in{max-width:1200px;margin:auto;padding:0 1.5rem;position:relative;z-index:1}
+.sec-head{text-align:center;margin-bottom:3rem}
+.sec-over{font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-style:italic;display:block;margin-bottom:.5rem}
+.sec-title{font-size:clamp(1.8rem,5vw,3.5rem);color:var(--gold);text-shadow:2px 2px 0 rgba(0,0,0,.6),0 0 30px rgba(200,169,78,.25)}
+.sec-sub{font-size:clamp(1.3rem,3vw,2rem);color:var(--gold);font-family:'Almendra',serif;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+
+/* ═══════════════════════════════════════
+   WYWIAD SECTION
+═══════════════════════════════════════ */
+.wywiad{background:radial-gradient(ellipse at 50% 0%,var(--surface2) 0%,var(--bg2) 60%,var(--bg) 100%)}
+.wywiad::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.04;pointer-events:none}
+
+/* Cards */
+.w-card{background:var(--surface);border:2px solid var(--border);padding:1.75rem;position:relative;overflow:hidden;transition:all .4s}
+.w-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5;transition:opacity .3s}
+.w-card:hover{border-color:var(--gold);transform:translateY(-6px);box-shadow:0 15px 40px rgba(0,0,0,.5),0 0 20px rgba(200,169,78,.15);animation:borderGlow 2s infinite}
+.w-card:hover::after{opacity:1}
+.w-card-icon{width:50px;height:50px;background:rgba(200,169,78,.12);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:1.2rem;margin-bottom:1rem}
+.w-card-title{font-family:'Almendra',serif;font-size:1.3rem;color:var(--gold);margin-bottom:.75rem}
+.w-card-text{color:var(--fg-dim);font-size:.95rem;line-height:1.75}
+
+/* Grid */
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+
+/* Tabs */
+.tabs-wrap{background:var(--surface);border:3px double var(--gold-dark);padding:1.75rem;margin-bottom:2.5rem}
+.tabs-bar{display:grid;grid-template-columns:1fr 1fr;margin-bottom:1.5rem}
+.tab-b{padding:1rem;text-align:center;cursor:pointer;font-family:'Rye',cursive;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;background:var(--bg);color:var(--fg-muted);border:1px solid var(--border);transition:all .3s}
+.tab-b:hover{color:var(--gold)}
+.tab-b.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.tab-panel{display:none}
+.tab-panel.on{display:block;animation:fadeUp .5s ease}
+
+/* Formats */
+.fmt-card{background:var(--bg);border:1px solid var(--border);padding:1.25rem;transition:border-color .3s}
+.fmt-card:hover{border-color:var(--gold-dark)}
+.fmt-title{font-family:'Almendra',serif;color:var(--gold);font-size:1.1rem;margin-bottom:.75rem}
+.fmt-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.tag{padding:.3rem .8rem;font-size:.72rem;border:1px solid var(--border);color:var(--fg-muted);letter-spacing:.05em;transition:all .3s}
+.tag:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Roles */
+.roles-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem}
+.role-c{background:var(--bg);border:1px solid var(--border);padding:1.25rem;text-align:center;transition:all .3s}
+.role-c:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.role-c i{font-size:1.5rem;color:var(--gold);margin-bottom:.5rem;display:block}
+.role-c span{font-size:.85rem;color:var(--fg)}
+
+/* Accordion */
+.acc{display:flex;flex-direction:column;gap:.6rem}
+.acc-item{background:var(--surface);border:1px solid var(--border);overflow:hidden;transition:border-color .3s}
+.acc-item:hover{border-color:var(--gold-dark)}
+.acc-item.open{border-color:var(--gold)}
+.acc-head{width:100%;padding:1rem 1.25rem;background:0;border:0;color:var(--fg);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;font-family:'IM Fell English',serif;font-size:1rem;text-align:left}
+.acc-left{display:flex;align-items:center;gap:1rem}
+.acc-num{font-family:'Rye',cursive;color:var(--gold);font-size:1.1rem;min-width:2rem}
+.acc-chev{color:var(--gold);transition:transform .3s;font-size:.8rem}
+.acc-item.open .acc-chev{transform:rotate(180deg)}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .45s ease,padding .45s ease;padding:0 1.25rem;color:var(--fg-dim)}
+.acc-item.open .acc-body{max-height:200px;padding:0 1.25rem 1rem 4rem}
+
+/* ═══════════════════════════════════════
+   DYSKUSJA SECTION
+═══════════════════════════════════════ */
+.dyskusja{background:linear-gradient(180deg,var(--bg) 0%,#1c1510 50%,var(--surface2) 100%);overflow:hidden}
+.dys-bg{position:absolute;inset:0;opacity:.06;background:url('https://images.unsplash.com/photo-1701743806341-8cb80cd08719?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwyfHxjYW1wZmlyZSUyMG5pZ2h0JTIwd2VzdGVybiUyMGRhcmslMjBtb29kfGVufDB8fHx8MTc3NjM3ODgyNHww&ixlib=rb-4.1.0&q=85') center/cover no-repeat}
+
+/* Feature cards */
+.f-card{background:var(--surface);border:2px solid var(--border);padding:1.5rem;position:relative;overflow:hidden;transition:all .4s;cursor:pointer}
+.f-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--gold);transform:scaleX(0);transition:transform .4s;transform-origin:left}
+.f-card:hover{border-color:var(--gold);transform:translateY(-5px);box-shadow:0 12px 35px rgba(0,0,0,.5)}
+.f-card:hover::before{transform:scaleX(1)}
+.f-card-head{display:flex;align-items:flex-start;gap:1rem}
+.f-icon{width:42px;height:42px;background:var(--gold);display:flex;align-items:center;justify-content:center;color:var(--bg);flex-shrink:0;font-size:1rem}
+.f-title{font-family:'Almendra',serif;font-size:1.1rem;color:var(--gold);margin-bottom:.4rem;transition:color .3s}
+.f-card:hover .f-title{color:var(--red-light)}
+.f-text{color:var(--fg-dim);font-size:.9rem;line-height:1.65}
+
+/* Wanted Poster */
+.wanted{
+  background:linear-gradient(145deg,#d8c9a3 0%,#cdb88a 40%,#c4ad78 100%);
+  padding:3rem;max-width:720px;margin:0 auto;position:relative;color:#2a211a;
+  box-shadow:inset 0 0 40px rgba(120,95,60,.25),0 15px 50px rgba(0,0,0,.6);
+}
+.wanted::before{content:'';position:absolute;top:12px;left:12px;right:12px;bottom:12px;border:3px double #8b7355;pointer-events:none}
+.wanted::after{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1697224687433-de3d2a618872?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzOTB8MHwxfHNlYXJjaHwyfHxvbGQlMjBwYXJjaG1lbnQlMjB3YW50ZWQlMjBwb3N0ZXIlMjB3ZXN0ZXJuJTIwdmludGFnZSUyMHBhcGVyfGVufDB8fHx8MTc3NjM3ODgxN3ww&ixlib=rb-4.1.0&q=85') center/cover;opacity:.12;mix-blend-mode:multiply;pointer-events:none}
+.wanted-title{text-align:center;font-family:'Rye',cursive;font-size:clamp(1.5rem,4vw,2.5rem);color:var(--red);letter-spacing:.15em;margin-bottom:.5rem;position:relative;z-index:1}
+.wanted-sub{text-align:center;font-style:italic;color:#5a4d3a;margin-bottom:1.5rem;position:relative;z-index:1}
+.w-rule{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:1.2rem;position:relative;z-index:1}
+.w-rule i{color:var(--gold-dark);margin-top:.25rem;flex-shrink:0}
+.w-rule p{line-height:1.65}
+
+/* CTA */
+.sec-cta{text-align:center;margin-top:4rem}
+.sec-cta-q{color:var(--fg-muted);font-style:italic;font-size:1.15rem;margin-bottom:1.5rem}
+
+/* ═══════════════════════════════════════
+   RECENZJA SECTION
+═══════════════════════════════════════ */
+.recenzja{background:radial-gradient(ellipse at 50% 100%,var(--surface2) 0%,var(--bg2) 50%,var(--bg) 100%);position:relative}
+.recenzja::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.04;pointer-events:none}
+
+/* Recenzja table-like layout */
+.rec-header{display:grid;grid-template-columns:1fr auto 1fr;border:2px solid var(--gold-dark);margin-bottom:0}
+.rec-header-cell{padding:1rem 1.25rem;border-right:1px solid var(--border);font-size:.85rem;color:var(--fg-dim);line-height:1.5}
+.rec-header-cell:last-child{border-right:none}
+.rec-header-center{font-family:'Rye',cursive;font-size:1rem;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;justify-content:center;padding:1rem 2rem;border-right:1px solid var(--border)}
+.rec-body{border:2px solid var(--gold-dark);border-top:none;padding:2rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.rec-list{list-style:none;display:flex;flex-direction:column;gap:1rem}
+.rec-list li{padding-left:1.5rem;position:relative;color:var(--fg);line-height:1.65;font-size:.95rem}
+.rec-list li::before{content:'\f005';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;left:0;color:var(--gold);font-size:.65rem;top:.35rem}
+.rec-visual{display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--border);padding:2rem;position:relative;overflow:hidden}
+.rec-visual::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,var(--gold-dark) 0px,var(--gold-dark) 3px,transparent 3px,transparent 10px);opacity:.15}
+.rec-visual-inner{position:relative;z-index:1;text-align:center}
+.rec-visual i{font-size:3rem;color:var(--gold);margin-bottom:1rem;display:block}
+.rec-visual span{font-family:'Almendra',serif;font-size:1.1rem;color:var(--fg-dim)}
+
+@media(max-width:768px){
+  .rec-header{grid-template-columns:1fr}
+  .rec-header-cell,.rec-header-center{border-right:none;border-bottom:1px solid var(--border)}
+  .rec-body{grid-template-columns:1fr}
+}
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+.footer{background:var(--bg);border-top:3px solid var(--gold-dark);padding:3.5rem 0;text-align:center}
+.footer-title{font-family:'Rye',cursive;font-size:1.6rem;color:var(--gold);margin-bottom:.5rem;letter-spacing:.08em}
+.footer-sub{color:var(--fg-muted);font-style:italic;margin-bottom:1.5rem}
+.footer-copy{font-size:.8rem;color:var(--fg-muted)}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media(max-width:768px){
+  .grid3,.grid2{grid-template-columns:1fr}
+  .roles-g{grid-template-columns:repeat(2,1fr)}
+  .hero-content{padding:7rem 1.25rem 3rem}
+  .wanted{padding:2rem 1.5rem}
+  .tabs-wrap{padding:1.25rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ═════ NAV ═════ -->
+<nav class="nav" id="navbar">
+  <div class="nav-in">
+    <a href="#hero" class="nav-logo"><i class="fa-solid fa-crosshairs"></i> RED DEAD</a>
+    <div class="nav-links">
+      <a href="#wywiad" class="nav-link">Wywiad</a>
+      <a href="#dyskusja" class="nav-link">Dyskusja</a>
+      <a href="#recenzja" class="nav-link">Recenzja</a>
+      <button class="btn-gold" onclick="document.getElementById('wywiad').scrollIntoView({behavior:'smooth'})">Zacznij</button>
+    </div>
+    <button class="mob-btn" onclick="toggleMob()"><i class="fa-solid fa-bars" id="mob-i"></i></button>
+  </div>
+  <div class="mob-menu" id="mob-m">
+    <a href="#wywiad" class="nav-link" onclick="toggleMob()">Wywiad</a>
+    <a href="#dyskusja" class="nav-link" onclick="toggleMob()">Dyskusja</a>
+    <a href="#recenzja" class="nav-link" onclick="toggleMob()">Recenzja</a>
+  </div>
+</nav>
+
+<!-- ═════ HERO ═════ -->
+<section class="hero" id="hero">
+  <div class="hero-img"></div>
+  <div class="hero-ov"></div>
+  <div class="hero-vig"></div>
+  <div class="hero-content">
+    <div class="hero-badge">&#9733; Formy Dziennikarskie &#9733;</div>
+    <h1 class="hero-h1">Wywiad<br>i Dyskusje</h1>
+    <p class="hero-sub">&ldquo;Czasem pytanie jest ważniejsze niż odpowiedź, partnerze.&rdquo;</p>
+    <p class="hero-desc">Kompletny przewodnik po sztuce prowadzenia wywiadów, dyskusji i recenzji. Od typów wywiadu prasowego, radiowego i telewizyjnego, przez zasady debaty publicznej, aż po budowę profesjonalnej recenzji &mdash; wszystko, co musisz wiedzieć o formach dziennikarskich.</p>
+    <div class="hero-btns">
+      <button class="btn-gold" onclick="document.getElementById('wywiad').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-crosshairs"></i> Poznaj Wywiad</button>
+      <button class="btn-ghost" onclick="document.getElementById('dyskusja').scrollIntoView({behavior:'smooth'})">Odkryj Dyskusję <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+  </div>
+  <div class="hero-scroll"><i class="fa-solid fa-chevron-down"></i></div>
+  <div class="hero-line"></div>
+</section>
+
+<!-- ═════ WYWIAD ═════ -->
+<section class="sec wywiad" id="wywiad">
+  <div class="sec-bg-img" style="background-image:url('https://images.unsplash.com/photo-1605815745425-47ddb7438bde?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwxfHx2aW50YWdlJTIwdHlwZXdyaXRlciUyMGpvdXJuYWxpc3QlMjBuZXdzcGFwZXJ8ZW58MHx8fHwxNzc2Mzc5ODA3fDA&ixlib=rb-4.1.0&q=85')"></div>
+  <div class="sec-in">
+
+    <div class="sec-head reveal">
+      <span class="sec-over">Sztuka zadawania pytań</span>
+      <h2 class="sec-title">Wywiad</h2>
+      <div class="orn-lg"><i class="fa-solid fa-star"></i></div>
+    </div>
+
+    <!-- Media Types -->
+    <div class="grid3" style="margin-bottom:2.5rem">
+      <div class="w-card reveal-s d1">
+        <div class="w-card-icon"><i class="fa-solid fa-newspaper"></i></div>
+        <div class="w-card-title">Prasowy</div>
+        <div class="w-card-text">Typografia: wizualne wyróżnienie pytań od odpowiedzi; wyeksponowanie przez wytłuszczenie nazwisk bohatera i dziennikarza; nota biograficzna, fotografia; tytuł wywiadu często cytat z wywiadu. <strong>Nagranie i redakcja spisanego materiału.</strong></div>
+      </div>
+      <div class="w-card reveal-s d2">
+        <div class="w-card-icon"><i class="fa-solid fa-radio"></i></div>
+        <div class="w-card-title">Radiowy</div>
+        <div class="w-card-text">Przygotowany, wyreżyserowany (zredagowany) lub nagrywany i emitowany na żywo. <strong>Podcast</strong> jako format wykorzystujący wywiad.</div>
+      </div>
+      <div class="w-card reveal-s d3">
+        <div class="w-card-icon"><i class="fa-solid fa-tv"></i></div>
+        <div class="w-card-title">Telewizyjny</div>
+        <div class="w-card-text">Przygotowany, wyreżyserowany lub nagrywany na żywo. <strong>Talk show</strong> jako rodzaj wywiadu telewizyjnego. Typy: peopletalk-show, celebrity-talk-show, political-talk-show.</div>
+      </div>
+    </div>
+
+    <!-- Tabs: Formaty & Rola -->
+    <div class="tabs-wrap reveal">
+      <div class="tabs-bar">
+        <button class="tab-b on" onclick="switchTab('fmt',this)">Formaty</button>
+        <button class="tab-b" onclick="switchTab('role',this)">Rola Dziennikarza</button>
+      </div>
+
+      <div class="tab-panel on" id="p-fmt">
+        <div class="grid3">
+          <div class="fmt-card">
+            <div class="fmt-title">Wywiad-Ankieta</div>
+            <div class="fmt-tags">
+              <span class="tag">Klasyczny</span><span class="tag">Informacyjny</span><span class="tag">Śledczy</span><span class="tag">Konfrontacyjny</span><span class="tag">Interpretacyjny</span><span class="tag">Osobisty</span><span class="tag">Emocjonalny</span><span class="tag">Rozrywkowy</span>
+            </div>
+          </div>
+          <div class="fmt-card">
+            <div class="fmt-title">Wywiad-Dokument</div>
+            <div class="fmt-tags">
+              <span class="tag">Pogłębiona analiza tematu</span><span class="tag">Dokumentacja faktów</span><span class="tag">Archiwalne materiały</span>
+            </div>
+          </div>
+          <div class="fmt-card">
+            <div class="fmt-title">Wywiad-Rozmowa</div>
+            <div class="fmt-tags">
+              <span class="tag">Swobodna forma</span><span class="tag">Dialog partnerski</span><span class="tag">Wymiana poglądów</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="p-role">
+        <div class="roles-g">
+          <div class="role-c"><i class="fa-solid fa-user"></i><span>Pośrednik</span></div>
+          <div class="role-c"><i class="fa-solid fa-shield-halved"></i><span>Pośrednik-pomocnik</span></div>
+          <div class="role-c"><i class="fa-solid fa-user-graduate"></i><span>Partner-uczeń</span></div>
+          <div class="role-c"><i class="fa-solid fa-bullseye"></i><span>Partner-ekspert</span></div>
+          <div class="role-c"><i class="fa-solid fa-users"></i><span>Partner-reprezentant opinii publicznej</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pytania Accordion -->
+    <div class="reveal" style="margin-top:2.5rem">
+      <div class="sec-head">
+        <h3 class="sec-sub"><i class="fa-solid fa-circle-question" style="margin-right:.5rem"></i>Pytania Dziennikarza</h3>
+        <div class="orn"><i class="fa-solid fa-diamond" style="font-size:.5rem"></i></div>
+      </div>
+      <div class="acc">
+        <div class="acc-item"><button class="acc-head" onclick="toggleAcc(this)"><div class="acc-left"><span class="acc-num">01</span><span>Dokładne i konkretnie sformułowane</span></div><i class="fa-solid fa-chevron-down acc-chev"></i></button><div class="acc-body">Pytania powinny być precyzyjne, aby rozmówca dokładnie wiedział, o co jest pytany. Unikaj ogólników i pytań wielowątkowych.</div></div>
+        <div class="acc-item"><button class="acc-head" onclick="toggleAcc(this)"><div class="acc-left"><span class="acc-num">02</span><span>Powinny zachęcać rozmówcę do przemyśleń</span></div><i class="fa-solid fa-chevron-down acc-chev"></i></button><div class="acc-body">Dobre pytanie prowokuje do głębszej refleksji, nie zadowalając się prostą odpowiedzią tak/nie.</div></div>
+        <div class="acc-item"><button class="acc-head" onclick="toggleAcc(this)"><div class="acc-left"><span class="acc-num">03</span><span>Nie powinny sugerować odpowiedzi</span></div><i class="fa-solid fa-chevron-down acc-chev"></i></button><div class="acc-body">Neutralność pytania jest kluczowa. Dziennikarz nie powinien naprowadzać rozmówcę na konkretną odpowiedź.</div></div>
+        <div class="acc-item"><button class="acc-head" onclick="toggleAcc(this)"><div class="acc-left"><span class="acc-num">04</span><span>Stawiane taktownie, ale stanowczo</span></div><i class="fa-solid fa-chevron-down acc-chev"></i></button><div class="acc-body">Równowaga między uprzejmością a determinacją pozwala uzyskać szczere odpowiedzi bez antagonizowania rozmówcy.</div></div>
+        <div class="acc-item"><button class="acc-head" onclick="toggleAcc(this)"><div class="acc-left"><span class="acc-num">05</span><span>Jedno pytanie w danym momencie</span></div><i class="fa-solid fa-chevron-down acc-chev"></i></button><div class="acc-body">Zadawanie wielu pytań naraz dezorientuje rozmówcę i prowadzi do pominięcia ważnych kwestii.</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═════ DYSKUSJA ═════ -->
+<section class="sec dyskusja" id="dyskusja">
+  <div class="dys-bg"></div>
+  <div class="sec-in">
+
+    <div class="sec-head reveal">
+      <span class="sec-over">Wymiana poglądów</span>
+      <h2 class="sec-title">Dyskusja</h2>
+      <div class="orn-lg"><i class="fa-solid fa-star"></i></div>
+    </div>
+
+    <!-- Features -->
+    <div class="grid3" style="margin-bottom:3rem">
+      <div class="f-card reveal-s d1"><div class="f-card-head"><div class="f-icon"><i class="fa-solid fa-comments"></i></div><div><div class="f-title">Mniej formalna</div><div class="f-text">Celem jest wymiana myśli, informacji, poglądów, również poszukiwanie wspólnego stanowiska lub rozwiązania problemu.</div></div></div></div>
+      <div class="f-card reveal-s d2"><div class="f-card-head"><div class="f-icon"><i class="fa-solid fa-scale-balanced"></i></div><div><div class="f-title">Otwarte zasady</div><div class="f-text">Moderator niekiedy zbędny, brak formalnego zwycięzcy.</div></div></div></div>
+      <div class="f-card reveal-s d3"><div class="f-card-head"><div class="f-icon"><i class="fa-solid fa-fire"></i></div><div><div class="f-title">Aktualny temat</div><div class="f-text">Dziennikarz prezentuje problem, który jest aktualny, dzielący opinię, bulwersujący.</div></div></div></div>
+      <div class="f-card reveal-s d4"><div class="f-card-head"><div class="f-icon"><i class="fa-solid fa-people-arrows"></i></div><div><div class="f-title">Różne stanowiska</div><div class="f-text">Do rozmowy dziennikarz zaprasza strony prezentujące różne stanowiska oraz ekspertów lub osób zaangażowanych w daną kwestię.</div></div></div></div>
+      <div class="f-card reveal-s d5"><div class="f-card-head"><div class="f-icon"><i class="fa-solid fa-bullseye"></i></div><div><div class="f-title">Jeden temat</div><div class="f-text">Dyskusja dotyczy jednego tematu &mdash; uczestnicy zmierzają do naświetlenia problemu z wielu punktów widzenia.</div></div></div></div>
+      <div class="f-card reveal-s d6"><div class="f-card-head"><div class="f-icon"><i class="fa-solid fa-handshake"></i></div><div><div class="f-title">Wzajemne przekonanie</div><div class="f-text">Ma na celu wzajemne przekonanie się dyskutantów do prezentowanych poglądów i wyciągnięcie wniosków.</div></div></div></div>
+    </div>
+
+    <!-- Zasady Debaty (Wanted Poster) -->
+    <div class="reveal" style="margin-top:3rem">
+      <div class="sec-head">
+        <h3 class="sec-sub"><i class="fa-solid fa-gavel" style="margin-right:.5rem"></i>Zasady Debaty</h3>
+        <div class="orn"><i class="fa-solid fa-diamond" style="font-size:.5rem"></i></div>
+      </div>
+
+      <div class="wanted reveal-s">
+        <div class="wanted-title">ZASADY</div>
+        <div class="wanted-sub">~ Regulamin debaty publicznej ~</div>
+        <div class="w-rule"><i class="fa-solid fa-star"></i><p>Dobór uczestników: reprezentatywny, uwzględniający różne opcje, poglądy, wiedzę.</p></div>
+        <div class="w-rule"><i class="fa-solid fa-star"></i><p>Ważność i atrakcyjność tematu, który nie może być zbyt znany i opracowany.</p></div>
+        <div class="w-rule"><i class="fa-solid fa-star"></i><p>Umiejętność wyważenia roli prowadzącego: nie może być apodyktyczny, ale musi koordynować/kontrolować przebieg (unikanie kłótni i kakofonii głosów).</p></div>
+        <div class="w-rule"><i class="fa-solid fa-star"></i><p>Debata jest zwykle podsumowana przez dziennikarza prowadzącego &mdash; zebranie argumentów, sformułowanie wniosków i komentarza.</p></div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="sec-cta reveal">
+      <p class="sec-cta-q">&ldquo;Każdy wywiad to polowanie na prawdę, partnerze.&rdquo;</p>
+      <button class="btn-gold" onclick="document.getElementById('hero').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-horse"></i> Powrót na górę</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═════ RECENZJA ═════ -->
+<section class="sec recenzja" id="recenzja">
+  <div class="sec-bg-img" style="background-image:url('https://images.unsplash.com/photo-1567910640027-4029c4d8e9e0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwxfHxvbGQlMjB3ZXN0ZXJuJTIwbWFwJTIwdmludGFnZSUyMHBhcmNobWVudHxlbnwwfHx8fDE3NzYzNzk4MDd8MA&ixlib=rb-4.1.0&q=85')"></div>
+  <div class="sec-in">
+
+    <div class="sec-head reveal">
+      <span class="sec-over">Ocena dzieła</span>
+      <h2 class="sec-title">Recenzja</h2>
+      <div class="orn-lg"><i class="fa-solid fa-star"></i></div>
+    </div>
+
+    <!-- Info row: Cele | KONSTRUKCJA | Język -->
+    <div class="reveal" style="max-width:900px;margin:0 auto 2.5rem">
+      <div class="rec-header">
+        <div class="rec-header-cell">
+          <strong style="color:var(--gold)">Cele:</strong> informowanie o nowych dziełach i prezentowanie ich, ocenianie, kształcenie gustu odbiorców, refleksja krytyczna.
+        </div>
+        <div class="rec-header-center">Konstrukcja</div>
+        <div class="rec-header-cell">
+          <strong style="color:var(--gold)">Język:</strong> literacki oraz słownictwo fachowe, zróżnicowana długość, odrębne materiały lub bloki tematyczne.
+        </div>
+      </div>
+
+      <div class="rec-body">
+        <ul class="rec-list">
+          <li>Dokładne przedstawienie dzieła: tytuł, imię, nazwisko autora, twórców, dystrybutorzy, miejsce wydania lub wystawienia, aktorzy, data, wydawnictwo, liczba stron, kolejne wydanie, cena.</li>
+          <li>Omówienie treści, wskazanie gatunku, dyscypliny, do jakiej dzieło należy, informacje o autorze (wcześniejszy dorobek).</li>
+          <li>Od ogółu do szczegółu.</li>
+          <li>Walory i mankamenty.</li>
+          <li>Ocena funkcji dzieła.</li>
+          <li>Podsumowanie: plusy i minusy, zachęta lub odradzanie.</li>
+        </ul>
+        <div class="rec-visual reveal-s">
+          <div class="rec-visual-inner">
+            <i class="fa-solid fa-feather-pointed"></i>
+            <span>Krytyka &amp; Analiza</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Extra cards for Recenzja -->
+    <div class="grid3 reveal">
+      <div class="w-card reveal-s d1">
+        <div class="w-card-icon"><i class="fa-solid fa-book-open"></i></div>
+        <div class="w-card-title">Przedstawienie dzieła</div>
+        <div class="w-card-text">Tytuł, autor, twórcy, dystrybutorzy, data, wydawnictwo, liczba stron, cena &mdash; pełna metryczka recenzowanego dzieła.</div>
+      </div>
+      <div class="w-card reveal-s d2">
+        <div class="w-card-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <div class="w-card-title">Analiza treści</div>
+        <div class="w-card-text">Omówienie treści, wskazanie gatunku, dyscypliny. Od ogółu do szczegółu &mdash; systematyczna ocena waloru i mankamentów.</div>
+      </div>
+      <div class="w-card reveal-s d3">
+        <div class="w-card-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+        <div class="w-card-title">Podsumowanie</div>
+        <div class="w-card-text">Plusy i minusy dzieła. Zachęta lub odradzanie &mdash; finalna ocena funkcji dzieła dla czytelnika.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═════ FOOTER ═════ -->
+<footer class="footer">
+  <div class="orn" style="margin-bottom:1.5rem;padding:0 2rem"><i class="fa-solid fa-star"></i></div>
+  <div class="footer-title">Wywiad, Dyskusje i Recenzja</div>
+  <div class="footer-sub">Materiały edukacyjne z dziennikarstwa</div>
+  <div class="orn" style="margin-bottom:1.5rem;padding:0 2rem"><i class="fa-solid fa-diamond" style="font-size:.5rem"></i></div>
+  <div class="footer-copy">&copy; 2026</div>
+</footer>
+
+<!-- ═════ JAVASCRIPT ═════ -->
+<script>
+// Navbar
+const nav=document.getElementById('navbar');
+window.addEventListener('scroll',()=>nav.classList.toggle('stuck',scrollY>60));
+
+// Mobile
+function toggleMob(){
+  const m=document.getElementById('mob-m'),i=document.getElementById('mob-i');
+  m.classList.toggle('open');i.classList.toggle('fa-bars');i.classList.toggle('fa-xmark');
+}
+
+// Tabs
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab-b').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// Accordion
+function toggleAcc(btn){
+  const item=btn.parentElement,open=item.classList.contains('open');
+  document.querySelectorAll('.acc-item').forEach(i=>i.classList.remove('open'));
+  if(!open)item.classList.add('open');
+}
+
+// Scroll Reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target)}});
+},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal,.reveal-s').forEach(el=>obs.observe(el));
+
+// Dust particles
+(function(){
+  const hero=document.querySelector('.hero');
+  for(let i=0;i<30;i++){
+    const d=document.createElement('div');d.className='hero-dust';
+    d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';
+    const s=2+Math.random()*3;d.style.width=s+'px';d.style.height=s+'px';
+    d.style.animation=`dust ${3+Math.random()*4}s ${Math.random()*3}s ease-in-out infinite`;
+    hero.appendChild(d);
+  }
+})();
+</script>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7f7b0fd8732c4326aae4b9d58d5c514a","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
